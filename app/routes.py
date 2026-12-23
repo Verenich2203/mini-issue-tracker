@@ -6,8 +6,8 @@ from fastapi import APIRouter, Depends, FastAPI, Path, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.schemas import IssueCreate, IssueOut, UserOut
-from app.services import IssueNotFound, IssueService
+from app.schemas import IssueCreate, IssueOut, IssueUpdate, StatusUpdate, UserOut
+from app.services import Conflict, IssueNotFound, IssueService, UnknownUser
 
 router = APIRouter()
 
@@ -30,6 +30,15 @@ def add_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(IssueNotFound)
     def issue_not_found(_: Request, exc: IssueNotFound) -> JSONResponse:
         return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+    @app.exception_handler(Conflict)
+    def conflict(_: Request, exc: Conflict) -> JSONResponse:
+        return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+    @app.exception_handler(UnknownUser)
+    def unknown_user(_: Request, exc: UnknownUser) -> JSONResponse:
+        detail = [{"loc": ["body", "assignee_id"], "msg": str(exc), "type": "unknown_user"}]
+        return JSONResponse(status_code=422, content={"detail": detail})
 
 
 @router.get("/health")
@@ -55,3 +64,13 @@ def list_issues(service: Service) -> list[IssueOut]:
 @router.get("/issues/{issue_id}")
 def get_issue(issue_id: IssueId, service: Service) -> IssueOut:
     return service.get_issue(issue_id)
+
+
+@router.patch("/issues/{issue_id}")
+def update_issue(issue_id: IssueId, body: IssueUpdate, service: Service) -> IssueOut:
+    return service.update_issue(issue_id, body)
+
+
+@router.patch("/issues/{issue_id}/status")
+def update_status(issue_id: IssueId, body: StatusUpdate, service: Service) -> IssueOut:
+    return service.update_status(issue_id, body.status)

@@ -2,7 +2,14 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 Status = Literal["OPEN", "IN_PROGRESS", "CLOSED"]
 Priority = Literal["low", "medium", "high"]
@@ -20,6 +27,32 @@ class IssueCreate(Input):
     title: Title
     description: Description = ""
     priority: Priority = "medium"
+
+
+def _forbid_null(value: object) -> object:
+    """P-03: явний null для title/description/priority — некоректний вхід."""
+    if value is None:
+        raise ValueError("null не дозволено для цього поля")
+    return value
+
+
+class IssueUpdate(Input):
+    """PATCH /issues/{id}: поле відсутнє => не змінюється (P-01), перевіряється через model_fields_set."""
+
+    title: Annotated[Title | None, BeforeValidator(_forbid_null)] = None
+    description: Annotated[Description | None, BeforeValidator(_forbid_null)] = None
+    priority: Annotated[Priority | None, BeforeValidator(_forbid_null)] = None
+    assignee_id: int | None = None
+
+    @model_validator(mode="after")
+    def _require_any_field(self) -> "IssueUpdate":
+        if not self.model_fields_set:
+            raise ValueError("Потрібно хоча б одне поле для зміни")
+        return self
+
+
+class StatusUpdate(Input):
+    status: Status
 
 
 class UserOut(BaseModel):

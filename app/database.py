@@ -77,3 +77,20 @@ def select_issues(conn: sqlite3.Connection) -> list[dict]:
 def select_issue(conn: sqlite3.Connection, issue_id: int) -> dict | None:
     row = conn.execute("SELECT * FROM issues WHERE id = ?", (issue_id,)).fetchone()
     return dict(row) if row else None
+
+
+def user_exists(conn: sqlite3.Connection, user_id: int) -> bool:
+    return conn.execute("SELECT 1 FROM users WHERE id = ?", (user_id,)).fetchone() is not None
+
+
+def update_issue(conn: sqlite3.Connection, issue_id: int, fields: dict) -> None:
+    """Ключі fields фіксовані в коді викликача (назви стовпців), не з входу користувача."""
+    assignments = ", ".join(f"{name} = ?" for name in fields)
+    conn.execute(
+        f"UPDATE issues SET {assignments} WHERE id = ?",
+        (*fields.values(), issue_id),
+    )
+
+
+def update_status(conn: sqlite3.Connection, issue_id: int, status: str) -> None:
+    conn.execute("UPDATE issues SET status = ? WHERE id = ?", (status, issue_id))
