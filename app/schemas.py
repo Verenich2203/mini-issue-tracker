@@ -15,6 +15,7 @@ Status = Literal["OPEN", "IN_PROGRESS", "CLOSED"]
 Priority = Literal["low", "medium", "high"]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=120)]
 Description = Annotated[str, StringConstraints(max_length=2000)]
+CommentText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
 # Верхня межа: найбільше ціле, яке приймає SQLite.
 UserId = Annotated[int, Field(ge=1, le=2**63 - 1)]
 
@@ -57,6 +58,11 @@ class StatusUpdate(Input):
     status: Status
 
 
+class CommentCreate(Input):
+    author_id: UserId
+    text: CommentText
+
+
 class UserOut(BaseModel):
     id: int
     name: str
@@ -69,4 +75,12 @@ class IssueOut(BaseModel):
     status: Status
     priority: Priority
     assignee_id: int | None
+    created_at: str
+
+
+class CommentOut(BaseModel):
+    id: int
+    issue_id: int
+    author_id: int
+    text: str
     created_at: str

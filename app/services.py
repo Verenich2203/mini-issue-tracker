@@ -96,3 +96,14 @@ class IssueService:
             if new_status != current:
                 database.update_status(conn, issue_id, new_status)
             return require_issue(conn, issue_id)
+
+    def add_comment(self, issue_id: int, author_id: int, text: str) -> dict:
+        with self.db.transaction() as conn:
+            require_issue(conn, issue_id)
+            require_user(conn, "author_id", author_id)
+            return database.insert_comment(conn, issue_id, author_id, text, utc_now())
+
+    def list_comments(self, issue_id: int) -> list[dict]:
+        with self.db.transaction() as conn:
+            require_issue(conn, issue_id)
+            return database.select_comments(conn, issue_id)

@@ -6,7 +6,15 @@ from fastapi import APIRouter, Depends, FastAPI, Path, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.schemas import IssueCreate, IssueOut, IssueUpdate, StatusUpdate, UserOut
+from app.schemas import (
+    CommentCreate,
+    CommentOut,
+    IssueCreate,
+    IssueOut,
+    IssueUpdate,
+    StatusUpdate,
+    UserOut,
+)
 from app.services import Conflict, IssueNotFound, IssueService, UnknownUser
 
 router = APIRouter()
@@ -74,3 +82,13 @@ def update_issue(issue_id: IssueId, body: IssueUpdate, service: Service) -> Issu
 @router.patch("/issues/{issue_id}/status")
 def update_status(issue_id: IssueId, body: StatusUpdate, service: Service) -> IssueOut:
     return service.update_status(issue_id, body.status)
+
+
+@router.post("/issues/{issue_id}/comments", status_code=201)
+def add_comment(issue_id: IssueId, body: CommentCreate, service: Service) -> CommentOut:
+    return service.add_comment(issue_id, body.author_id, body.text)
+
+
+@router.get("/issues/{issue_id}/comments")
+def list_comments(issue_id: IssueId, service: Service) -> list[CommentOut]:
+    return service.list_comments(issue_id)

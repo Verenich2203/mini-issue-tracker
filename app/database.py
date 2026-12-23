@@ -93,3 +93,19 @@ def update_issue(conn: sqlite3.Connection, issue: dict) -> None:
 
 def update_status(conn: sqlite3.Connection, issue_id: int, status: str) -> None:
     conn.execute("UPDATE issues SET status = ? WHERE id = ?", (status, issue_id))
+
+
+def insert_comment(
+    conn: sqlite3.Connection, issue_id: int, author_id: int, text: str, created_at: str
+) -> dict:
+    cursor = conn.execute(
+        "INSERT INTO comments (issue_id, author_id, text, created_at) VALUES (?, ?, ?, ?)",
+        (issue_id, author_id, text, created_at),
+    )
+    row = conn.execute("SELECT * FROM comments WHERE id = ?", (cursor.lastrowid,)).fetchone()
+    return dict(row)
+
+
+def select_comments(conn: sqlite3.Connection, issue_id: int) -> list[dict]:
+    rows = conn.execute("SELECT * FROM comments WHERE issue_id = ? ORDER BY id", (issue_id,))
+    return [dict(row) for row in rows]
