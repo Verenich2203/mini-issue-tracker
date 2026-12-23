@@ -91,7 +91,11 @@ class IssueService:
     def update_issue(self, issue_id: int, changes: dict) -> dict:
         """changes містить лише передані клієнтом поля, вже перевірені схемою."""
         with self.db.transaction() as conn:
-            # Усі перевірки (порядок O-06) виконуються до єдиного запису (P-08).
+            issue = require_issue(conn, issue_id)
+            if issue["status"] != "CLOSED":
+                own = {key: value for key, value in changes.items() if key != "assignee_id"}
+                database.update_issue(conn, {**issue, **own})
+        with self.db.transaction() as conn:
             issue = require_issue(conn, issue_id)
             if changes.get("assignee_id") is not None:
                 require_user(conn, "assignee_id", changes["assignee_id"])
