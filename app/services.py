@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 from app import database
 from app.database import Database
+from app.triage import TriageRun, TriageService
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     "OPEN": {"OPEN", "IN_PROGRESS", "CLOSED"},
@@ -63,8 +64,9 @@ def require_user(conn: sqlite3.Connection, field: str, user_id: int) -> None:
 
 
 class IssueService:
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Database, triage: TriageService) -> None:
         self.db = db
+        self.triage = triage
 
     def list_users(self) -> list[dict]:
         with self.db.transaction() as conn:
@@ -120,3 +122,8 @@ class IssueService:
         with self.db.transaction() as conn:
             require_issue(conn, issue_id)
             return database.select_comments(conn, issue_id)
+
+    def suggest_triage(self, issue_id: int) -> TriageRun:
+        """Лише читає заявку: з'єднання з БД закрито до звернення до провайдера."""
+        issue = self.get_issue(issue_id)
+        return self.triage.suggest(issue["title"], issue["description"])

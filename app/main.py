@@ -9,11 +9,15 @@ from fastapi import FastAPI
 from app.database import Database
 from app.routes import add_error_handlers, router
 from app.services import IssueService
+from app.triage import TriageService
 
 DEFAULT_DB = Path(__file__).resolve().parent.parent / "data" / "app.db"
 
 
-def create_app(db_path: str | Path = DEFAULT_DB) -> FastAPI:
+def create_app(
+    db_path: str | Path = DEFAULT_DB, triage: TriageService | None = None
+) -> FastAPI:
+    """triage не задано: provider=disabled, рекомендації дають правила без мережі."""
     db = Database(db_path)
 
     @asynccontextmanager
@@ -24,7 +28,7 @@ def create_app(db_path: str | Path = DEFAULT_DB) -> FastAPI:
         yield
 
     app = FastAPI(title="Mini Issue Tracker", version="1.0", lifespan=lifespan)
-    app.state.service = IssueService(db)
+    app.state.service = IssueService(db, triage or TriageService())
     add_error_handlers(app)
     app.include_router(router)
     return app

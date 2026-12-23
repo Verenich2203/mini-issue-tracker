@@ -15,6 +15,7 @@ from app.schemas import (
     Priority,
     Status,
     StatusUpdate,
+    TriageOut,
     UserOut,
 )
 from app.services import Conflict, IssueNotFound, IssueService, UnknownUser
@@ -96,3 +97,17 @@ def add_comment(issue_id: IssueId, body: CommentCreate, service: Service) -> Com
 @router.get("/issues/{issue_id}/comments")
 def list_comments(issue_id: IssueId, service: Service) -> list[CommentOut]:
     return service.list_comments(issue_id)
+
+
+@router.post("/issues/{issue_id}/triage")
+def suggest_triage(issue_id: IssueId, service: Service) -> TriageOut:
+    run = service.suggest_triage(issue_id)
+    return TriageOut(
+        issue_id=issue_id,
+        suggestion=run.suggestion,
+        source=run.source,
+        fallback_used=run.error_code is not None,
+        error_code=run.error_code,
+        retrieved_card_ids=run.retrieved_card_ids,
+        latency_ms=run.latency_ms,
+    )

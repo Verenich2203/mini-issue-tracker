@@ -34,3 +34,11 @@
 - Читати: docs/api-contract.md, розділ «GET /issues»
 - Критерії: docs/requirements.md, US-03
 - Сценарії: T04 фільтр status і порожній результат; T05 фільтр priority і невідоме значення; T06 перетин двох фільтрів
+
+## E. Рекомендація FR-08
+
+- Код (app/): triage.py, providers.py, services.py, routes.py, schemas.py
+- Тести (tests/): test_triage.py, test_triage_agent.py
+- Читати: docs/api-contract.md, розділ «POST /issues/{id}/triage»; docs/requirements.md, розділ 10
+- Критерії: docs/requirements.md, US-08
+- Провайдер у тестах лише MockLLM; без мережі

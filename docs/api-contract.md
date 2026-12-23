@@ -1,6 +1,6 @@
 # API-контракт
 
-Версія 1.1 (ЛР1, після ревю). Формат тіл: JSON, UTF-8. Правила полів, переходів і PATCH визначено в [requirements.md](requirements.md); тут є лише посилання на них.
+Версія 1.2 (ЛР4: додано маршрут 10). Формат тіл: JSON, UTF-8. Правила полів, переходів і PATCH визначено в [requirements.md](requirements.md); тут є лише посилання на них.
 
 ## Спільне
 
@@ -37,6 +37,7 @@
 | 7 | `PATCH /issues/{id}/status` | path, body | 200, Issue | 404, 409, 422 | FR-04 |
 | 8 | `POST /issues/{id}/comments` | path, body | 201, Comment | 404, 422 | FR-06 |
 | 9 | `GET /issues/{id}/comments` | path | 200, масив Comment | 404, 422 | FR-06 |
+| 10 | `POST /issues/{id}/triage` | path | 200, порада | 404, 422 | FR-08 |
 
 ## GET /users
 
@@ -116,3 +117,27 @@ Body: `author_id`, `text`, обидва обов'язкові.
 ## GET /issues/{id}/comments
 
 → 200, масив Comment у порядку R-02 або `[]`; для невідомої заявки 404.
+
+## POST /issues/{id}/triage
+
+Тіла немає. Заявка не змінюється. Правила: [requirements.md](requirements.md), розділ 10.
+
+| Поле | Зміст |
+|---|---|
+| `issue_id` | ідентифікатор заявки |
+| `suggestion` | `category`, `priority`, `summary` (T-03) |
+| `source` | `llm`, `mock` або `rule_based`: звідки фінальна порада |
+| `fallback_used`, `error_code` | `false` і `null` за успіху; `true` і `timeout`, `invalid_output`, `unavailable` або `disabled`, якщо пораду дали правила |
+| `needs_review` | завжди `true` |
+| `retrieved_card_ids` | картки, тексти яких передано провайдеру |
+| `latency_ms` | час обробки, ≥ 0 |
+
+Збій провайдера не є помилкою API: для наявної заявки відповідь завжди 200.
+
+```json
+{"issue_id": 1,
+ "suggestion": {"category": "frontend", "priority": "low",
+                "summary": "Після кліку на кнопку Help іконка зміщується на один піксель; усі дії працюють."},
+ "source": "rule_based", "fallback_used": true, "error_code": "disabled",
+ "needs_review": true, "retrieved_card_ids": [], "latency_ms": 0.21}
+```

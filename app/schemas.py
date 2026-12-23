@@ -11,6 +11,8 @@ from pydantic import (
     model_validator,
 )
 
+from app.triage import Suggestion
+
 Status = Literal["OPEN", "IN_PROGRESS", "CLOSED"]
 Priority = Literal["low", "medium", "high"]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=120)]
@@ -86,3 +88,16 @@ class CommentOut(BaseModel):
     author_id: int
     text: str
     created_at: str
+
+
+class TriageOut(BaseModel):
+    """Відповідь POST /issues/{id}/triage; поля заповнює застосунок, а не провайдер."""
+
+    issue_id: int
+    suggestion: Suggestion
+    source: Literal["llm", "mock", "rule_based"]
+    fallback_used: bool
+    error_code: Literal["timeout", "invalid_output", "unavailable", "disabled"] | None
+    needs_review: Literal[True] = True
+    retrieved_card_ids: list[str]
+    latency_ms: float = Field(ge=0)
