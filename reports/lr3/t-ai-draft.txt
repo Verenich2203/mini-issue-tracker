@@ -1,0 +1,93 @@
+Відповідаю без інструментів — потрібен лише текст коду та короткі зауваження.
+
+```python
+"""Прогалини контрактних тестів: межі опису, заборонені поля, фільтр статусу,
+персистентність коментаря, апостроф у назві, атомарність PATCH."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+
+
+@pytest.mark.parametrize(("length", "code"), [(2000, 201), (2001, 422)])
+def test_description_length_boundary(client, length, code):  # AC-01-03
+    description = "a" * length
+    response = client.post(
+        "/issues", json={"title": "Валідна назва", "description": description}
+    )
+    assert response.status_code == code
+    issues = client.get("/issues").json()
+    if code == 201:
+        # AC-01-03 (2000 симв.): 201, GET повертає одну заявку з description довжиною 2000.
+        assert len(issues) == 1
+        assert issues[0]["description"] == description
+    else:
+        # AC-01-03 (2001 симв.): 422, заявку не створено -> GET /issues == [].
+        assert issues == []
+
+
+def test_create_rejects_extra_or_system_fields(client):  # AC-01-04
+    forbidden_payloads = [
+        {"id": 999},
+        {"created_at": "2020-01-01T00:00:00.000000Z"},
+        {"status": "CLOSED"},
+        {"assignee_id": 1},
+        {"unknown_field": "zzz"},
+    ]
+    for extra in forbidden_payloads:
+        response = client.post("/issues", json={"title": "Коректна назва", **extra})
+        assert response.status_code == 422, extra
+    # AC-01-04: жодну із заявок не створено -> GET /issues == [].
+    assert client.get("/issues").json() == []
+
+
+@pytest.mark.parametrize("status_value", ["open", "urgent"])
+def test_filter_unknown_or_wrong_case_status_422(client, make_issue, status_value):  # AC-03-04
+    make_issue("Наявна заявка", priority="high")
+    response = client.get("/issues", params={"status": status_value})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["query", "status"]
+    # AC-03-04: некоректний фільтр не застосовано -> без query GET повертає ту саму 1 заявку.
+    assert len(client.get("/issues").json()) == 1
+
+
+def test_apostrophe_in_title_preserved_exactly(client, make_issue):  # AC-02-02
+    issue = make_issue("O'Brien")
+    response = client.get(f"/issues/{issue['id']}")
+    assert response.status_code == 200
+    # AC-02-02: GET повертає title побайтово тим самим рядком "O'Brien" (без екранування/втрати апострофа).
+    assert response.json()["title"] == "O'Brien"
+    assert response.json() == issue
+
+
+def test_comment_survives_restart(client, make_issue, db_path):  # AC-07-05
+    issue = make_issue("Заявка з коментарем")
+    author_id = client.get("/users").json()[0]["id"]
+    comment_response = client.post(
+        f"/issues/{issue['id']}/comments",
+        json={"author_id": author_id, "text": "Важливий коментар"},
+    )
+    assert comment_response.status_code == 201
+    comment = comment_response.json()
+
+    with TestClient(create_app(db_path)) as restarted:
+        # AC-07-05: після перезапуску GET заявки і GET коментарів повертають ті самі дані без змін.
+        assert restarted.get(f"/issues/{issue['id']}").json() == issue
+        assert restarted.get(f"/issues/{issue['id']}/comments").json() == [comment]
+
+
+def test_patch_atomic_rejects_mixed_valid_invalid(client, make_issue):  # AC-05-04
+    issue = make_issue("Назва", priority="medium")
+    response = client.patch(f"/issues/{issue['id']}", json={"priority": "high", "title": ""})
+    assert response.status_code == 422
+    # AC-05-04: жодну зі змін не збережено -> GET повертає заявку без змін (priority лишається "medium").
+    assert client.get(f"/issues/{issue['id']}").json() == issue
+```
+
+Зауваження щодо можливих розбіжностей із реальною поведінкою сервісу:
+
+- **AC-01-04**: якщо Pydantic-модель створення не налаштована з `extra="forbid"`, FastAPI за замовчуванням мовчки ігнорує невідомі поля замість 422 — тест може впасти саме через це, а не через `id/status/assignee_id`.
+- **AC-03-04**: якщо фільтр реалізовано як `str`-параметр без `Enum`/валідації регістру, сервіс може повернути 200 з порожнім списком замість 422 для `"open"`/`"urgent"`.
+- **AC-05-04**: якщо PATCH застосовує поля послідовно (не в межах однієї транзакції/валідації всього тіла заздалегідь), `priority` може зберегтися до того, як впаде валідація `title`, — тоді GET після 422 покаже змінене `priority`, що суперечить очікуванню тесту.
+- **AC-02-02 (апостроф)**: ризик лише за наявності текстового SQL без параметризації; за коректного ORM/параметризованих запитів розбіжностей не очікується.
