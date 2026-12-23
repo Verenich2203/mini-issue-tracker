@@ -15,6 +15,8 @@ Status = Literal["OPEN", "IN_PROGRESS", "CLOSED"]
 Priority = Literal["low", "medium", "high"]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=120)]
 Description = Annotated[str, StringConstraints(max_length=2000)]
+# Верхня межа: найбільше ціле, яке приймає SQLite.
+UserId = Annotated[int, Field(ge=1, le=2**63 - 1)]
 
 
 class Input(BaseModel):
@@ -30,19 +32,19 @@ class IssueCreate(Input):
 
 
 def _forbid_null(value: object) -> object:
-    """P-03: явний null для title/description/priority — некоректний вхід."""
+    """P-03: явний null для title, description, priority є некоректним входом."""
     if value is None:
         raise ValueError("null не дозволено для цього поля")
     return value
 
 
 class IssueUpdate(Input):
-    """PATCH /issues/{id}: поле відсутнє => не змінюється (P-01), перевіряється через model_fields_set."""
+    """PATCH /issues/{id}: змінюються лише передані поля (P-01, model_fields_set)."""
 
     title: Annotated[Title | None, BeforeValidator(_forbid_null)] = None
     description: Annotated[Description | None, BeforeValidator(_forbid_null)] = None
     priority: Annotated[Priority | None, BeforeValidator(_forbid_null)] = None
-    assignee_id: int | None = None
+    assignee_id: UserId | None = None
 
     @model_validator(mode="after")
     def _require_any_field(self) -> "IssueUpdate":

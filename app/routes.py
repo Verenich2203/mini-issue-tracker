@@ -37,7 +37,7 @@ def add_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(UnknownUser)
     def unknown_user(_: Request, exc: UnknownUser) -> JSONResponse:
-        detail = [{"loc": ["body", "assignee_id"], "msg": str(exc), "type": "unknown_user"}]
+        detail = [{"loc": ["body", exc.field], "msg": str(exc), "type": "unknown_user"}]
         return JSONResponse(status_code=422, content={"detail": detail})
 
 
@@ -68,7 +68,7 @@ def get_issue(issue_id: IssueId, service: Service) -> IssueOut:
 
 @router.patch("/issues/{issue_id}")
 def update_issue(issue_id: IssueId, body: IssueUpdate, service: Service) -> IssueOut:
-    return service.update_issue(issue_id, body)
+    return service.update_issue(issue_id, body.model_dump(exclude_unset=True))
 
 
 @router.patch("/issues/{issue_id}/status")

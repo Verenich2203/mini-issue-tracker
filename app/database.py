@@ -83,12 +83,11 @@ def user_exists(conn: sqlite3.Connection, user_id: int) -> bool:
     return conn.execute("SELECT 1 FROM users WHERE id = ?", (user_id,)).fetchone() is not None
 
 
-def update_issue(conn: sqlite3.Connection, issue_id: int, fields: dict) -> None:
-    """Ключі fields фіксовані в коді викликача (назви стовпців), не з входу користувача."""
-    assignments = ", ".join(f"{name} = ?" for name in fields)
+def update_issue(conn: sqlite3.Connection, issue: dict) -> None:
     conn.execute(
-        f"UPDATE issues SET {assignments} WHERE id = ?",
-        (*fields.values(), issue_id),
+        "UPDATE issues SET title = :title, description = :description,"
+        " priority = :priority, assignee_id = :assignee_id WHERE id = :id",
+        issue,
     )
 
 

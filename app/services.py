@@ -5,7 +5,6 @@ from datetime import UTC, datetime
 
 from app import database
 from app.database import Database
-from app.schemas import IssueUpdate
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     "OPEN": {"OPEN", "IN_PROGRESS", "CLOSED"},
@@ -34,8 +33,8 @@ class InvalidTransition(Conflict):
 
 
 class UnknownUser(Exception):
-    def __init__(self, user_id: int) -> None:
-        self.user_id = user_id
+    def __init__(self, field: str, user_id: int) -> None:
+        self.field = field
         super().__init__(f"Користувача {user_id} немає в довіднику")
 
 
@@ -48,6 +47,11 @@ def require_issue(conn: sqlite3.Connection, issue_id: int) -> dict:
     if issue is None:
         raise IssueNotFound(issue_id)
     return issue
+
+
+def require_user(conn: sqlite3.Connection, field: str, user_id: int) -> None:
+    if not database.user_exists(conn, user_id):
+        raise UnknownUser(field, user_id)
 
 
 class IssueService:
@@ -71,23 +75,16 @@ class IssueService:
         with self.db.transaction() as conn:
             return require_issue(conn, issue_id)
 
-    def update_issue(self, issue_id: int, changes: IssueUpdate) -> dict:
+    def update_issue(self, issue_id: int, changes: dict) -> dict:
+        """changes містить лише передані клієнтом поля, вже перевірені схемою."""
         with self.db.transaction() as conn:
+            # Усі перевірки (порядок O-06) виконуються до єдиного запису (P-08).
             issue = require_issue(conn, issue_id)
-            fields = {}
-            # O-06: наявність заявки → існування користувача → стан заявки.
-            if "assignee_id" in changes.model_fields_set:
-                if changes.assignee_id is not None and not database.user_exists(
-                    conn, changes.assignee_id
-                ):
-                    raise UnknownUser(changes.assignee_id)
-                fields["assignee_id"] = changes.assignee_id
+            if changes.get("assignee_id") is not None:
+                require_user(conn, "assignee_id", changes["assignee_id"])
             if issue["status"] == "CLOSED":
                 raise IssueClosed(issue_id)
-            for name in ("title", "description", "priority"):
-                if name in changes.model_fields_set:
-                    fields[name] = getattr(changes, name)
-            database.update_issue(conn, issue_id, fields)
+            database.update_issue(conn, {**issue, **changes})
             return require_issue(conn, issue_id)
 
     def update_status(self, issue_id: int, new_status: str) -> dict:

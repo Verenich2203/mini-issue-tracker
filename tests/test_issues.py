@@ -56,10 +56,7 @@ def test_data_survives_restart(client, make_issue, db_path):  # T13, AC-07-05
         assert restarted.get(f"/issues/{issue['id']}").json() == issue
 
 
-# --- Зріз B: редагування, виконавець, статус ---
-
-
-def test_patch_single_field_keeps_rest(client, make_issue):  # T08, AC-05-01
+def test_patch_single_field_keeps_rest(client, make_issue):  # T07, AC-05-01
     issue = make_issue("Назва", description="опис", priority="low")
     response = client.patch(f"/issues/{issue['id']}", json={"priority": "high"})
     assert response.status_code == 200
@@ -67,7 +64,7 @@ def test_patch_single_field_keeps_rest(client, make_issue):  # T08, AC-05-01
 
 
 @pytest.mark.parametrize("field", ["title", "description", "priority"])
-def test_patch_null_rejected(client, make_issue, field):  # T08, AC-05-02
+def test_patch_null_rejected(client, make_issue, field):  # T07, AC-05-02
     issue = make_issue("Назва")
     response = client.patch(f"/issues/{issue['id']}", json={field: None})
     assert response.status_code == 422
@@ -77,7 +74,7 @@ def test_patch_null_rejected(client, make_issue, field):  # T08, AC-05-02
 @pytest.mark.parametrize(
     "body", [{}, {"unknown": 1}, {"status": "OPEN"}, {"id": 5}, {"created_at": "x"}]
 )
-def test_patch_empty_or_forbidden_body(client, make_issue, body):  # T08, AC-05-03
+def test_patch_empty_or_forbidden_body(client, make_issue, body):  # T14, AC-05-03
     issue = make_issue("Назва")
     response = client.patch(f"/issues/{issue['id']}", json=body)
     assert response.status_code == 422
@@ -93,7 +90,7 @@ def test_patch_mixed_valid_invalid_rejects_all(client, make_issue):  # T08, AC-0
     assert client.get(f"/issues/{issue['id']}").json() == issue
 
 
-def test_patch_closed_issue_forbidden(client, make_issue):  # T10, AC-05-05
+def test_patch_closed_issue_forbidden(client, make_issue):  # AC-05-05
     issue = make_issue("Назва")
     client.patch(f"/issues/{issue['id']}/status", json={"status": "CLOSED"})
     response = client.patch(f"/issues/{issue['id']}", json={"title": "Нова назва"})
@@ -101,7 +98,7 @@ def test_patch_closed_issue_forbidden(client, make_issue):  # T10, AC-05-05
     assert client.get(f"/issues/{issue['id']}").json()["title"] == "Назва"
 
 
-def test_patch_same_values_succeeds(client, make_issue):  # T08, AC-05-06
+def test_patch_same_values_succeeds(client, make_issue):  # T07, AC-05-06
     issue = make_issue("Назва", priority="low")
     response = client.patch(f"/issues/{issue['id']}", json={"priority": "low"})
     assert response.status_code == 200
@@ -109,14 +106,14 @@ def test_patch_same_values_succeeds(client, make_issue):  # T08, AC-05-06
 
 
 @pytest.mark.parametrize("assignee_id", [1, 2])
-def test_assign_known_user(client, make_issue, assignee_id):  # T09, AC-06-01
+def test_assign_known_user(client, make_issue, assignee_id):  # T08, AC-06-01
     issue = make_issue("Назва")
     response = client.patch(f"/issues/{issue['id']}", json={"assignee_id": assignee_id})
     assert response.status_code == 200
     assert response.json()["assignee_id"] == assignee_id
 
 
-def test_unassign_with_null(client, make_issue):  # T09, AC-06-02
+def test_unassign_with_null(client, make_issue):  # T08, AC-06-02
     issue = make_issue("Назва")
     client.patch(f"/issues/{issue['id']}", json={"assignee_id": 1})
     response = client.patch(f"/issues/{issue['id']}", json={"assignee_id": None})
@@ -124,7 +121,15 @@ def test_unassign_with_null(client, make_issue):  # T09, AC-06-02
     assert response.json()["assignee_id"] is None
 
 
-def test_assign_unknown_user_keeps_previous(client, make_issue):  # T09, AC-06-03
+@pytest.mark.parametrize("assignee_id", [0, -1, 2**63, "1", True])
+def test_assign_malformed_user_id(client, make_issue, assignee_id):  # T08, AC-06-03
+    issue = make_issue("Назва")
+    response = client.patch(f"/issues/{issue['id']}", json={"assignee_id": assignee_id})
+    assert response.status_code == 422
+    assert client.get(f"/issues/{issue['id']}").json() == issue
+
+
+def test_assign_unknown_user_keeps_previous(client, make_issue):  # T08, AC-06-03
     issue = make_issue("Назва")
     client.patch(f"/issues/{issue['id']}", json={"assignee_id": 1})
     response = client.patch(f"/issues/{issue['id']}", json={"assignee_id": 999})
@@ -144,7 +149,7 @@ def test_assign_unknown_user_keeps_previous(client, make_issue):  # T09, AC-06-0
 @pytest.mark.parametrize(
     ("start", "target"), [("OPEN", "IN_PROGRESS"), ("OPEN", "CLOSED"), ("IN_PROGRESS", "CLOSED")]
 )
-def test_allowed_status_transition(client, make_issue, start, target):  # T07, AC-04-01
+def test_allowed_status_transition(client, make_issue, start, target):  # T09, AC-04-01
     issue = make_issue("Назва")
     if start != "OPEN":
         client.patch(f"/issues/{issue['id']}/status", json={"status": start})
@@ -154,7 +159,7 @@ def test_allowed_status_transition(client, make_issue, start, target):  # T07, A
     assert client.get(f"/issues/{issue['id']}").json()["status"] == target
 
 
-def test_closed_to_open_forbidden(client, make_issue):  # T07, AC-04-02
+def test_closed_to_open_forbidden(client, make_issue):  # T10, AC-04-02
     issue = make_issue("Назва")
     client.patch(f"/issues/{issue['id']}/status", json={"status": "CLOSED"})
     response = client.patch(f"/issues/{issue['id']}/status", json={"status": "OPEN"})
@@ -166,7 +171,7 @@ def test_closed_to_open_forbidden(client, make_issue):  # T07, AC-04-02
 @pytest.mark.parametrize(
     ("start", "target"), [("IN_PROGRESS", "OPEN"), ("CLOSED", "IN_PROGRESS")]
 )
-def test_other_forbidden_transitions(client, make_issue, start, target):  # T07, AC-04-03
+def test_other_forbidden_transitions(client, make_issue, start, target):  # T10, AC-04-03
     issue = make_issue("Назва")
     client.patch(f"/issues/{issue['id']}/status", json={"status": start})
     response = client.patch(f"/issues/{issue['id']}/status", json={"status": target})
@@ -175,7 +180,7 @@ def test_other_forbidden_transitions(client, make_issue, start, target):  # T07,
 
 
 @pytest.mark.parametrize("status", ["OPEN", "IN_PROGRESS", "CLOSED"])
-def test_same_status_is_noop_success(client, make_issue, status):  # T07, AC-04-04
+def test_same_status_is_noop_success(client, make_issue, status):  # T09, AC-04-04
     issue = make_issue("Назва")
     if status != "OPEN":
         client.patch(f"/issues/{issue['id']}/status", json={"status": status})
@@ -186,14 +191,14 @@ def test_same_status_is_noop_success(client, make_issue, status):  # T07, AC-04-
 
 
 @pytest.mark.parametrize("body", [{}, {"status": None}, {"status": "open"}, {"status": "DONE"}])
-def test_invalid_status_value(client, make_issue, body):  # T07, AC-04-05
+def test_invalid_status_value(client, make_issue, body):  # AC-04-05
     issue = make_issue("Назва")
     response = client.patch(f"/issues/{issue['id']}/status", json=body)
     assert response.status_code == 422
     assert client.get(f"/issues/{issue['id']}").json()["status"] == "OPEN"
 
 
-def test_unknown_user_checked_before_closed_state(client, make_issue):  # T14, O-06
+def test_unknown_user_checked_before_closed_state(client, make_issue):  # O-06
     issue = make_issue("Назва")
     client.patch(f"/issues/{issue['id']}/status", json={"status": "CLOSED"})
     response = client.patch(f"/issues/{issue['id']}", json={"assignee_id": 999})
@@ -201,7 +206,7 @@ def test_unknown_user_checked_before_closed_state(client, make_issue):  # T14, O
     assert response.json()["detail"][0]["type"] == "unknown_user"
 
 
-def test_patch_unknown_issue_404(client):  # T14, O-06
+def test_patch_unknown_issue_404(client):  # O-06
     response = client.patch("/issues/999", json={"title": "Нова"})
     assert response.status_code == 404
     response = client.patch("/issues/999/status", json={"status": "CLOSED"})
