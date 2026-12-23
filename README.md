@@ -36,6 +36,8 @@ python -m pytest -q
 python -m ruff check app tests --select E4,E7,E9,F,I
 ```
 
+Матриця мутацій ЛР3: `python scripts/mutation_matrix.py f025fbc` (потрібні гілки `lab03/m1`–`lab03/m3`).
+
 Кожен тест працює з окремою тимчасовою базою і не торкається `data/app.db`.
 
 ## Документи
@@ -47,7 +49,7 @@ python -m ruff check app tests --select E4,E7,E9,F,I
 | [docs/api-contract.md](docs/api-contract.md) | маршрути, коди, приклади |
 | [docs/traceability.csv](docs/traceability.csv) | вимога → критерій → маршрут → тест |
 | [docs/ai-log.md](docs/ai-log.md) | журнал взаємодії з AI |
-| [docs/lab-01.md](docs/lab-01.md), [docs/lab-02.md](docs/lab-02.md) | звіти |
+| [docs/lab-01.md](docs/lab-01.md), [docs/lab-02.md](docs/lab-02.md), [docs/lab-03.md](docs/lab-03.md) | звіти |
 
 ## Skill
 

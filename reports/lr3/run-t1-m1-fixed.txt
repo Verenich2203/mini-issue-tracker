@@ -1,0 +1,8 @@
+code m1-fix 8d99039 | tests T1 f025fbc
+97 passed, 1 warning in 0.68s
+97 passed, 1 warning in 0.68s
+tests/test_issues.py::test_closed_to_open_forbidden PASSED               [100%]
+M1: PATCH OPEN -> 409 | GET status CLOSED
+M2: before medium 1 | PATCH -> 422 | after medium 1
+M3: Save button -> 201 | GET title Save button
+M3: O'Brien -> 201 | GET title O'Brien

@@ -1,0 +1,24 @@
+code M1 371621f | tests T1 f025fbc
+...........F............................................................ [ 74%]
+.....F...................                                                [100%]
+=================================== FAILURES ===================================
+_______________________ test_status_matrix[OPEN-CLOSED] ________________________
+tests/test_contract_extra.py:17: in test_status_matrix
+    assert response.status_code == (200 if allowed else 409)
+E   assert 200 == 409
+E    +  where 200 = <Response [200 OK]>.status_code
+________________________ test_closed_to_open_forbidden _________________________
+tests/test_issues.py:166: in test_closed_to_open_forbidden
+    assert response.status_code == 409
+E   assert 200 == 409
+E    +  where 200 = <Response [200 OK]>.status_code
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  .venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_contract_extra.py::test_status_matrix[OPEN-CLOSED] - assert...
+FAILED tests/test_issues.py::test_closed_to_open_forbidden - assert 200 == 409
+2 failed, 95 passed, 1 warning in 0.87s

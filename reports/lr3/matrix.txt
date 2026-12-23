@@ -1,0 +1,15 @@
+## R0 × T0: 62 passed, 1 warning in 0.60s
+## R0 × T1: 97 passed, 1 warning in 0.86s
+## M1 × T0: 1 failed, 61 passed, 1 warning in 0.60s
+- tests/test_issues.py::test_closed_to_open_forbidden
+## M1 × T1: 2 failed, 95 passed, 1 warning in 0.87s
+- tests/test_contract_extra.py::test_status_matrix[OPEN-CLOSED]
+- tests/test_issues.py::test_closed_to_open_forbidden
+## M2 × T0: 1 failed, 61 passed, 1 warning in 0.66s
+- tests/test_issues.py::test_patch_mixed_valid_invalid_rejects_all
+## M2 × T1: 2 failed, 95 passed, 1 warning in 0.89s
+- tests/test_contract_gaps.py::test_patch_atomic_when_service_rejects
+- tests/test_issues.py::test_patch_mixed_valid_invalid_rejects_all
+## M3 × T0: 62 passed, 1 warning in 0.60s
+## M3 × T1: 1 failed, 96 passed, 1 warning in 0.90s
+- tests/test_contract_gaps.py::test_apostrophe_in_title_preserved

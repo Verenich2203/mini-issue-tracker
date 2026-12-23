@@ -1,35 +1,36 @@
 Functional Requirement,User Story / Acceptance criteria,Component / API,Slice,Test
 FR-01,US-01 / AC-01-01,POST /issues,A,test_create_minimal_defaults
 FR-01,US-01 / AC-01-02,POST /issues,A,test_title_length_boundaries
-FR-01,US-01 / AC-01-03,POST /issues,A,немає: прогалина
-FR-01,US-01 / AC-01-04,POST /issues,A,немає: прогалина
+FR-01,US-01 / AC-01-03,POST /issues,A,test_description_length_boundary
+FR-01,US-01 / AC-01-04,POST /issues,A,test_create_rejects_extra_fields
 FR-02,US-02 / AC-02-01,GET /issues,A,test_list_in_creation_order
-FR-02,US-02 / AC-02-02,GET /issues/{id},A,test_get_returns_created_issue
+FR-02,US-02 / AC-02-02,GET /issues/{id},A,test_get_returns_created_issue; test_apostrophe_in_title_preserved
 FR-02,US-02 / AC-02-03,GET /issues/{id},A,test_get_unknown_issue_404
 FR-02,US-03 / AC-03-01,GET /issues,D,test_filter_by_status; test_filter_by_priority
 FR-02,US-03 / AC-03-02,GET /issues,D,test_filters_combined_with_and
 FR-02,US-03 / AC-03-03,GET /issues,D,test_filter_no_match_empty_list
-FR-02,US-03 / AC-03-04,GET /issues,D,test_filter_unknown_priority_422 (лише priority)
+FR-02,US-03 / AC-03-04,GET /issues,D,test_filter_unknown_priority_422; test_filter_unknown_status_422
 FR-03,US-05 / AC-05-01,PATCH /issues/{id},B,test_patch_single_field_keeps_rest
 FR-03,US-05 / AC-05-02,PATCH /issues/{id},B,test_patch_null_rejected
 FR-03,US-05 / AC-05-03,PATCH /issues/{id},B,test_patch_empty_or_forbidden_body
-FR-03,US-05 / AC-05-04,PATCH /issues/{id},B,test_patch_mixed_valid_invalid_rejects_all
+FR-03,US-05 / AC-05-04,PATCH /issues/{id},B,test_patch_mixed_valid_invalid_rejects_all; test_patch_atomic_when_service_rejects
 FR-03,US-05 / AC-05-05,PATCH /issues/{id},B,test_patch_closed_issue_forbidden
 FR-03,US-05 / AC-05-06,PATCH /issues/{id},B,test_patch_same_values_succeeds
 FR-04,US-04 / AC-04-01,PATCH /issues/{id}/status,B,test_allowed_status_transition
 FR-04,US-04 / AC-04-02,PATCH /issues/{id}/status,B,test_closed_to_open_forbidden
-FR-04,US-04 / AC-04-03,PATCH /issues/{id}/status,B,test_other_forbidden_transitions
+FR-04,US-04 / AC-04-03,PATCH /issues/{id}/status,B,test_other_forbidden_transitions; test_status_matrix
 FR-04,US-04 / AC-04-04,PATCH /issues/{id}/status,B,test_same_status_is_noop_success
 FR-04,US-04 / AC-04-05,PATCH /issues/{id}/status,B,test_invalid_status_value
 FR-05,US-06 / AC-06-01,PATCH /issues/{id},B,test_assign_known_user
 FR-05,US-06 / AC-06-02,PATCH /issues/{id},B,test_unassign_with_null
 FR-05,US-06 / AC-06-03,PATCH /issues/{id},B,test_assign_unknown_user_keeps_previous; test_assign_malformed_user_id
 FR-05,US-06 / AC-06-04,GET /users,A,test_users_directory
-FR-06,US-07 / AC-07-01,POST /issues/{id}/comments,C,test_add_comment
-FR-06,US-07 / AC-07-02,POST /issues/{id}/comments,C,test_comment_invalid_422
+FR-06,US-07 / AC-07-01,POST /issues/{id}/comments,C,test_add_comment; test_comments_belong_to_their_issue
+FR-06,US-07 / AC-07-02,POST /issues/{id}/comments,C,test_comment_invalid_422; test_comment_length_accepted_boundaries
 FR-06,US-07 / AC-07-03,GET /issues/{id}/comments,C,test_comments_list_unknown_issue_404
 FR-06,US-07 / AC-07-03,POST /issues/{id}/comments,C,test_comment_unknown_issue_404
 FR-06,US-07 / AC-07-04,POST /issues/{id}/comments,C,test_comment_closed_issue
-FR-07,US-07 / AC-07-05,Database,A,test_data_survives_restart (лише заявка)
-FR-07,US-05 / AC-05-04,Service + Database,B,test_patch_mixed_valid_invalid_rejects_all
+FR-07,US-07 / AC-07-05,Database,A,test_data_survives_restart; test_comment_survives_restart
+FR-07,US-05 / AC-05-04,Service + Database,B,test_patch_mixed_valid_invalid_rejects_all; test_patch_atomic_when_service_rejects
 FR-08,US-08 / ЛР4,ЛР4,E,ЛР4
+NFR-02,,Error handlers,,test_validation_error_shape

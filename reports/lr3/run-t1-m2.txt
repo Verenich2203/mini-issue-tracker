@@ -1,0 +1,34 @@
+code M2 aa02c05 | tests T1 f025fbc
+...........................................F..................F......... [ 74%]
+.........................                                                [100%]
+=================================== FAILURES ===================================
+____________________ test_patch_atomic_when_service_rejects ____________________
+tests/test_contract_gaps.py:73: in test_patch_atomic_when_service_rejects
+    assert client.get(url).json() == before
+E   AssertionError: assert {'id': 1, 'ti...: 'OPEN', ...} == {'id': 1, 'ti...: 'OPEN', ...}
+E     
+E     Omitting 4 identical items, use -vv to show
+E     Differing items:
+E     {'description': 'інший'} != {'description': 'опис'}
+E     {'title': 'Інша'} != {'title': 'Назва'}
+E     {'priority': 'high'} != {'priority': 'medium'}
+E     Use -v to get more diff
+__________________ test_patch_mixed_valid_invalid_rejects_all __________________
+tests/test_issues.py:90: in test_patch_mixed_valid_invalid_rejects_all
+    assert client.get(f"/issues/{issue['id']}").json() == issue
+E   AssertionError: assert {'id': 1, 'ti...: 'OPEN', ...} == {'id': 1, 'ti...: 'OPEN', ...}
+E     
+E     Omitting 6 identical items, use -vv to show
+E     Differing items:
+E     {'priority': 'high'} != {'priority': 'low'}
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  .venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_contract_gaps.py::test_patch_atomic_when_service_rejects - ...
+FAILED tests/test_issues.py::test_patch_mixed_valid_invalid_rejects_all - Ass...
+2 failed, 95 passed, 1 warning in 0.89s

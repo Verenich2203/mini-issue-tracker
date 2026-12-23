@@ -1,0 +1,13 @@
+diff --git a/app/services.py b/app/services.py
+index e62e4a7..58cdcb7 100644
+--- a/app/services.py
++++ b/app/services.py
+@@ -9,7 +9,7 @@ from app.database import Database
+ ALLOWED_TRANSITIONS: dict[str, set[str]] = {
+     "OPEN": {"OPEN", "IN_PROGRESS", "CLOSED"},
+     "IN_PROGRESS": {"IN_PROGRESS", "CLOSED"},
+-    "CLOSED": {"CLOSED"},
++    "CLOSED": {"CLOSED", "OPEN"},
+ }
+ 
+ 

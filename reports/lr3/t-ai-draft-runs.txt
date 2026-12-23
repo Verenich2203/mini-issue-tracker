@@ -1,0 +1,8 @@
+AI-чернетка на M2:
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 1 warning in 0.08s
+AI-чернетка на R0:
+8 passed, 1 warning in 0.07s
+AI-чернетка на M3:
+FAILED tests/test_draft.py::test_apostrophe_in_title_preserved_exactly - sqli...
+1 failed, 7 passed, 1 warning in 0.16s
