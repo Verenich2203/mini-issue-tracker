@@ -64,8 +64,8 @@ def insert_issue(
 ) -> int:
     cursor = conn.execute(
         "INSERT INTO issues (title, description, status, priority, created_at)"
-        f" VALUES ('{title}', ?, 'OPEN', ?, ?)",
-        (description, priority, created_at),
+        " VALUES (?, ?, 'OPEN', ?, ?)",
+        (title, description, priority, created_at),
     )
     return cursor.lastrowid
 
