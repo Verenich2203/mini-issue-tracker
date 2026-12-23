@@ -211,3 +211,51 @@ def test_patch_unknown_issue_404(client):  # O-06
     assert response.status_code == 404
     response = client.patch("/issues/999/status", json={"status": "CLOSED"})
     assert response.status_code == 404
+
+
+@pytest.fixture
+def four_issues(client, make_issue):
+    """Чотири заявки з різними поєднаннями статусу й пріоритету."""
+    issues = {}
+    for status, priority in [
+        ("OPEN", "high"),
+        ("OPEN", "low"),
+        ("CLOSED", "high"),
+        ("IN_PROGRESS", "medium"),
+    ]:
+        issue_id = make_issue(f"{status} {priority}", priority=priority)["id"]
+        client.patch(f"/issues/{issue_id}/status", json={"status": status})
+        issues[status, priority] = issue_id
+    return issues
+
+
+def ids(response):
+    assert response.status_code == 200
+    return [issue["id"] for issue in response.json()]
+
+
+def test_filter_by_status(client, four_issues):  # T04, AC-03-01
+    expected = [four_issues["OPEN", "high"], four_issues["OPEN", "low"]]
+    assert ids(client.get("/issues", params={"status": "OPEN"})) == expected
+
+
+def test_filter_no_match_empty_list(client, make_issue):  # T04, AC-03-03
+    make_issue()
+    assert ids(client.get("/issues", params={"status": "CLOSED"})) == []
+
+
+def test_filter_by_priority(client, four_issues):  # T05, AC-03-01
+    expected = [four_issues["OPEN", "high"], four_issues["CLOSED", "high"]]
+    assert ids(client.get("/issues", params={"priority": "high"})) == expected
+
+
+@pytest.mark.parametrize("params", [{"priority": "urgent"}, {"priority": "HIGH"}])
+def test_filter_unknown_priority_422(client, params):  # T05, AC-03-04
+    response = client.get("/issues", params=params)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["query", "priority"]
+
+
+def test_filters_combined_with_and(client, four_issues):  # T06, AC-03-02
+    params = {"status": "OPEN", "priority": "high"}
+    assert ids(client.get("/issues", params=params)) == [four_issues["OPEN", "high"]]

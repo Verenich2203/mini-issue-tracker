@@ -1,0 +1,2 @@
+task,performer,branch,skill_active,time_s,first_result,edits,ai_requests,tool_model
+matches_priority,окремий сеанс AI,AI + Skill,так (v0),42.0,6/6,0,1,Claude Code CLI / claude-sonnet-5

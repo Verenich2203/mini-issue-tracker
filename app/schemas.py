@@ -15,7 +15,9 @@ Status = Literal["OPEN", "IN_PROGRESS", "CLOSED"]
 Priority = Literal["low", "medium", "high"]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=120)]
 Description = Annotated[str, StringConstraints(max_length=2000)]
-CommentText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+CommentText = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
+]
 # Верхня межа: найбільше ціле, яке приймає SQLite.
 UserId = Annotated[int, Field(ge=1, le=2**63 - 1)]
 

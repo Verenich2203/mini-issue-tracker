@@ -38,6 +38,14 @@ class UnknownUser(Exception):
         super().__init__(f"Користувача {user_id} немає в довіднику")
 
 
+def matches_status(issue: dict, value: str | None) -> bool:
+    return value is None or issue["status"] == value
+
+
+def matches_priority(issue: dict, value: str | None) -> bool:
+    return value is None or issue["priority"] == value
+
+
 def utc_now() -> str:
     return datetime.now(UTC).isoformat(timespec="microseconds").replace("+00:00", "Z")
 
@@ -67,9 +75,14 @@ class IssueService:
             issue_id = database.insert_issue(conn, title, description, priority, utc_now())
             return require_issue(conn, issue_id)
 
-    def list_issues(self) -> list[dict]:
+    def list_issues(self, status: str | None = None, priority: str | None = None) -> list[dict]:
         with self.db.transaction() as conn:
-            return database.select_issues(conn)
+            issues = database.select_issues(conn)
+        return [
+            issue
+            for issue in issues
+            if matches_status(issue, status) and matches_priority(issue, priority)
+        ]
 
     def get_issue(self, issue_id: int) -> dict:
         with self.db.transaction() as conn:

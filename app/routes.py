@@ -12,6 +12,8 @@ from app.schemas import (
     IssueCreate,
     IssueOut,
     IssueUpdate,
+    Priority,
+    Status,
     StatusUpdate,
     UserOut,
 )
@@ -65,8 +67,10 @@ def create_issue(body: IssueCreate, service: Service) -> IssueOut:
 
 
 @router.get("/issues")
-def list_issues(service: Service) -> list[IssueOut]:
-    return service.list_issues()
+def list_issues(
+    service: Service, status: Status | None = None, priority: Priority | None = None
+) -> list[IssueOut]:
+    return service.list_issues(status, priority)
 
 
 @router.get("/issues/{issue_id}")
