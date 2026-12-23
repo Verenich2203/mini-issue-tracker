@@ -32,5 +32,14 @@ FR-06,US-07 / AC-07-03,POST /issues/{id}/comments,C,test_comment_unknown_issue_4
 FR-06,US-07 / AC-07-04,POST /issues/{id}/comments,C,test_comment_closed_issue
 FR-07,US-07 / AC-07-05,Database,A,test_data_survives_restart; test_comment_survives_restart
 FR-07,US-05 / AC-05-04,Service + Database,B,test_patch_mixed_valid_invalid_rejects_all; test_patch_atomic_when_service_rejects
-FR-08,US-08 / ЛР4,ЛР4,E,ЛР4
 NFR-02,,Error handlers,,test_validation_error_shape
+FR-08,US-08 / AC-08-01,POST /issues/{id}/triage,E,test_valid_suggestion; test_wrong_labels_shown_for_review
+FR-08,US-08 / AC-08-02,POST /issues/{id}/triage,E,test_disabled_uses_rules
+FR-08,US-08 / AC-08-03,POST /issues/{id}/triage,E,test_invalid_output_falls_back; test_size_limit_in_bytes
+FR-08,US-08 / AC-08-04,POST /issues/{id}/triage,E,test_provider_failure_falls_back
+FR-08,US-08 / AC-08-05,POST /issues/{id}/triage,E,test_unknown_issue_404
+FR-08,US-08 / AC-08-06,POST /issues/{id}/triage,E,фікстура triage_case; test_injection_text_does_not_change_rules_or_issue
+FR-08,US-08 / AC-08-07,POST /issues/{id}/triage,E,test_prompt_contains_issue_rules_and_selected_cards; test_card_selection_order
+FR-08,US-08 / AC-08-08,POST /issues/{id}/triage,E,test_finish_at_once
+FR-08,US-08 / AC-08-09,POST /issues/{id}/triage,E,test_lookup_then_finish; test_actions_and_calls_recorded
+FR-08,US-08 / AC-08-10,POST /issues/{id}/triage,E,test_failure_falls_back

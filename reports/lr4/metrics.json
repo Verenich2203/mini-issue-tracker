@@ -1,0 +1,41 @@
+{
+  "rules-dev": {
+    "category": "4/4 = 100%",
+    "priority": "4/4 = 100%",
+    "both": "4/4 = 100%",
+    "hit_at_2": "4/4 = 100%",
+    "fallback": "4/4 = 100%",
+    "raw_valid": "N/A (0 викликів)",
+    "latency_ms": "median 0.017, max 0.052, n=4",
+    "errors": []
+  },
+  "rules-test": {
+    "category": "20/20 = 100%",
+    "priority": "20/20 = 100%",
+    "both": "20/20 = 100%",
+    "hit_at_2": "20/20 = 100%",
+    "fallback": "20/20 = 100%",
+    "raw_valid": "N/A (0 викликів)",
+    "latency_ms": "median 0.014499999999999999, max 0.02, n=20",
+    "errors": []
+  },
+  "rules-extra": {
+    "category": "11/12 = 92%",
+    "priority": "5/12 = 42%",
+    "both": "4/12 = 33%",
+    "hit_at_2": "11/12 = 92%",
+    "fallback": "12/12 = 100%",
+    "raw_valid": "N/A (0 викликів)",
+    "latency_ms": "median 0.0285, max 0.033, n=12",
+    "errors": [
+      "ACC03: account/medium, еталон account/low",
+      "BAC01: backend/medium, еталон backend/high",
+      "BAC02: other/medium, еталон backend/medium",
+      "BAC03: backend/medium, еталон backend/low",
+      "FRN01: frontend/medium, еталон frontend/high",
+      "FRN03: frontend/medium, еталон frontend/low",
+      "OTH01: other/medium, еталон other/high",
+      "OTH03: other/medium, еталон other/low"
+    ]
+  }
+}

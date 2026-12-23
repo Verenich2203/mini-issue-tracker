@@ -40,6 +40,29 @@ python -m ruff check app tests --select E4,E7,E9,F,I
 
 Кожен тест працює з окремою тимчасовою базою і не торкається `data/app.db`.
 
+## Рекомендації (FR-08)
+
+`POST /issues/{id}/triage` повертає категорію, пріоритет і підсумок. Заявка не змінюється; рішення ухвалює людина. Мережа не потрібна.
+
+```bash
+python scripts/evaluate_triage.py     # 20 контрольних заявок, вставки A1-A4, пара «базовий / агент»
+python scripts/demo_triage.py         # базовий алгоритм: успіх, пошкоджений JSON, тайм-аут
+python scripts/demo_triage.py agent   # агент: обидва шляхи
+```
+
+| Налаштування | Значення |
+|---|---|
+| Провайдер, перший параметр `TriageService` | `None`: режим disabled, правила (типово); `MockLLM(...)`: тестовий двійник. Адаптера реальної моделі немає |
+| Алгоритм, `algorithm` | `"base"` (типово) або `"agent"` |
+
+Приклад: `create_app(db_path, triage=TriageService(MockLLM(...), algorithm="agent"))`. Сервер, запущений через Uvicorn, працює в режимі disabled.
+
+**Правила категорії.** Бал картки дорівнює кількості слів заявки, що починаються з її ключових слів (`data/category_cards.json`). Перевірка йде по черзі: є збіг `account` → `account`; є збіг `other` (документація, побажання) → `other`; `backend` має не менше балів, ніж `frontend` → `backend`; є збіг `frontend` → `frontend`; інакше `other`.
+
+**Правила пріоритету.** `high`: у тексті є втрата даних, порушення доступу або «всі користувачі» разом із «немає обхідного шляху». `low`: косметика, побажання або явна вказівка, що робота не порушена. Решта: `medium`. Слово «терміново» не враховується.
+
+**Підсумок.** Перші речення опису, які вміщуються у 160 символів.
+
 ## Документи
 
 | Документ | Зміст |
@@ -49,7 +72,7 @@ python -m ruff check app tests --select E4,E7,E9,F,I
 | [docs/api-contract.md](docs/api-contract.md) | маршрути, коди, приклади |
 | [docs/traceability.csv](docs/traceability.csv) | вимога → критерій → маршрут → тест |
 | [docs/ai-log.md](docs/ai-log.md) | журнал взаємодії з AI |
-| [docs/lab-01.md](docs/lab-01.md), [docs/lab-02.md](docs/lab-02.md), [docs/lab-03.md](docs/lab-03.md) | звіти |
+| [docs/lab-01.md](docs/lab-01.md), [docs/lab-02.md](docs/lab-02.md), [docs/lab-03.md](docs/lab-03.md), [docs/lab-04.md](docs/lab-04.md) | звіти |
 
 ## Skill
 
