@@ -9,7 +9,7 @@ from app.database import Database
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     "OPEN": {"OPEN", "IN_PROGRESS", "CLOSED"},
     "IN_PROGRESS": {"IN_PROGRESS", "CLOSED"},
-    "CLOSED": {"CLOSED", "OPEN"},
+    "CLOSED": {"CLOSED"},
 }
 
 
