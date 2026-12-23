@@ -1,0 +1,59 @@
+"""Збереження даних у SQLite: схема, транзакції, параметризовані запити."""
+
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS issues (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('OPEN', 'IN_PROGRESS', 'CLOSED')),
+    priority TEXT NOT NULL CHECK (priority IN ('low', 'medium', 'high')),
+    assignee_id INTEGER REFERENCES users (id),
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    issue_id INTEGER NOT NULL REFERENCES issues (id),
+    author_id INTEGER NOT NULL REFERENCES users (id),
+    text TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+"""
+
+USERS = ((1, "Agent A"), (2, "Agent B"))
+
+
+class Database:
+    def __init__(self, path: str | Path) -> None:
+        self.path = Path(path)
+
+    def init(self) -> None:
+        """Створює таблиці й довідник; повторний виклик не змінює наявних даних."""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.transaction() as conn:
+            conn.executescript(SCHEMA)
+            conn.executemany("INSERT OR IGNORE INTO users (id, name) VALUES (?, ?)", USERS)
+
+    @contextmanager
+    def transaction(self) -> Iterator[sqlite3.Connection]:
+        """Одна транзакція: commit після успіху, rollback після винятку."""
+        conn = sqlite3.connect(self.path)
+        try:
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA foreign_keys = ON")
+            with conn:
+                yield conn
+        finally:
+            conn.close()
+
+
+def select_users(conn: sqlite3.Connection) -> list[dict]:
+    return [dict(row) for row in conn.execute("SELECT id, name FROM users ORDER BY id")]
