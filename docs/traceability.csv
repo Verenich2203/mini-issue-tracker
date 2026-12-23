@@ -15,6 +15,7 @@ FR-03,US-05 / AC-05-02,PATCH /issues/{id},B,test_patch_null_forbidden
 FR-03,US-05 / AC-05-03,PATCH /issues/{id},B,test_patch_invalid_body_422
 FR-03,US-05 / AC-05-04,PATCH /issues/{id},B,test_patch_is_atomic
 FR-03,US-05 / AC-05-05,PATCH /issues/{id},B,test_patch_closed_issue_409
+FR-03,US-05 / AC-05-06,PATCH /issues/{id},B,test_patch_same_values_is_noop
 FR-04,US-04 / AC-04-01,PATCH /issues/{id}/status,B,test_status_allowed_transition
 FR-04,US-04 / AC-04-02,PATCH /issues/{id}/status,B,test_closed_cannot_reopen
 FR-04,US-04 / AC-04-03,PATCH /issues/{id}/status,B,test_status_forbidden_transition
@@ -26,7 +27,8 @@ FR-05,US-06 / AC-06-03,PATCH /issues/{id},B,test_assign_unknown_user_422
 FR-05,US-06 / AC-06-04,GET /users,A,test_users_directory
 FR-06,US-07 / AC-07-01,POST /issues/{id}/comments,C,test_add_comment
 FR-06,US-07 / AC-07-02,POST /issues/{id}/comments,C,test_comment_invalid_422
-FR-06,US-07 / AC-07-03,GET /issues/{id}/comments,C,test_comment_unknown_issue_404
+FR-06,US-07 / AC-07-03,GET /issues/{id}/comments,C,test_comments_list_unknown_issue_404
+FR-06,US-07 / AC-07-03,POST /issues/{id}/comments,C,test_comment_unknown_issue_404
 FR-06,US-07 / AC-07-04,POST /issues/{id}/comments,C,test_comment_closed_issue
 FR-07,US-07 / AC-07-05,Database,A,test_data_survives_restart
 FR-07,US-05 / AC-05-04,Service + Database,B,test_patch_is_atomic
