@@ -57,3 +57,23 @@ class Database:
 
 def select_users(conn: sqlite3.Connection) -> list[dict]:
     return [dict(row) for row in conn.execute("SELECT id, name FROM users ORDER BY id")]
+
+
+def insert_issue(
+    conn: sqlite3.Connection, title: str, description: str, priority: str, created_at: str
+) -> int:
+    cursor = conn.execute(
+        "INSERT INTO issues (title, description, status, priority, created_at)"
+        " VALUES (?, ?, 'OPEN', ?, ?)",
+        (title, description, priority, created_at),
+    )
+    return cursor.lastrowid
+
+
+def select_issues(conn: sqlite3.Connection) -> list[dict]:
+    return [dict(row) for row in conn.execute("SELECT * FROM issues ORDER BY id")]
+
+
+def select_issue(conn: sqlite3.Connection, issue_id: int) -> dict | None:
+    row = conn.execute("SELECT * FROM issues WHERE id = ?", (issue_id,)).fetchone()
+    return dict(row) if row else None
