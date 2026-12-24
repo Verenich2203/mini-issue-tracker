@@ -74,6 +74,10 @@ python scripts/demo_triage.py agent   # агент: обидва шляхи
 | [docs/ai-log.md](docs/ai-log.md) | журнал взаємодії з AI |
 | [docs/lab-01.md](docs/lab-01.md), [docs/lab-02.md](docs/lab-02.md), [docs/lab-03.md](docs/lab-03.md), [docs/lab-04.md](docs/lab-04.md) | звіти |
 
+## UX/UI-пакет
+
+[ux-ui/](ux-ui/README.md) містить роботу практичного заняття: вибірку вимог, екрани, контракти, макет Figma і протокол перевірки. Пакет побудовано за іншою специфікацією (`SD_Spec.docx`), тому статуси й ролі в ньому відрізняються від сервісу.
+
 ## Skill
 
 `.agents/skills/tracker-slice/` містить правила для AI-агента: один зріз, один обмежений diff. Claude Code шукає Skills у `.claude/skills/`, тому там лежить символьне посилання на ту саму теку. У Windows для нього потрібен `git config core.symlinks true` або звичайна копія теки.

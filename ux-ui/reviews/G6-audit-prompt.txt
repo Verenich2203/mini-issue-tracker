@@ -1,0 +1,6 @@
+Перевір low-fidelity макет Mini Issue Tracker за погодженими вимогами. У поточній теці 01_Input_Pack, 03_Screen_Contracts, 05_Figma_Brief, Decision_Log і тека screens із JPG-знімками. Відкрий кожне зображення і прочитай тексти. Файли не змінюй. Не реконструюй екран із тексту brief: оцінюй лише видиме.
+Спершу переліч зображення, видимі Screen ID і чи читається текст.
+Частина A: для кожного з 33 AC результат PASS / PARTIAL / FAIL / NOT VERIFIABLE і видимий доказ (стисла таблиця). Перевір права, переходи, Important, Not Set, коментарі, порожній стан, відсутність зайвих функцій. Disabled control не доводить серверну авторизацію, намальований коментар не доводить збереження.
+Частина B: до 5 доказових UX-проблем.
+Частина C: DEF-ID/UX-ID | severity | location | source | evidence | minimal correction. Нових функцій не пропонуй. Не вигадуй проблем заради кількості.
+Наприкінці: UI design coverage; prototype evidence; implementation tests outstanding. Українською, до 900 слів.
